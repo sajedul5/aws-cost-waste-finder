@@ -22,7 +22,7 @@ often add up to **5% or more of the bill**, every month. AWS doesn't warn you ab
 | Who | What they get |
 |---|---|
 | **CEO** | A one-page answer to *"are we wasting money on AWS?"* — in dollars per month and per year. |
-| **CFO** | Concrete savings with the cost of each item. No new subscription: the tool is free and calling it costs nothing. |
+| **CFO** | Concrete savings with the cost of each item. No new subscription: the tool is free, and running it costs nothing for most accounts. |
 | **CTO** | Safe to run: read-only access, nothing is changed or deleted, nothing is installed in the AWS account, no data leaves your machine. |
 | **DevOps / Cloud engineer** | The exact resource IDs, regions and reasons, sorted by savings, so you know what to fix first. Runs in Docker or from the command line. |
 
@@ -155,7 +155,9 @@ can use, with an external ID. You then run `--role-arn arn:aws:iam::<CLIENT-ID>:
 
 - **Read-only.** Only `Describe*`, `Get*` and Pricing API calls. A test fails the build if the code
   ever calls AWS without the permission being in the read-only policy.
-- **Free to run.** No Cost Explorer (it charges per call); Describe and Pricing calls are free.
+- **Free to run for most accounts.** No Cost Explorer (it charges per call); Describe and Pricing calls
+  are free. The idle checks read CloudWatch metrics, which count towards the monthly free tier; a very
+  large account could go over it.
 - **Your keys stay with you.** Passed at run time from `.env`; never written to the image, the repo
   or the report. The web page only listens on your own computer (`127.0.0.1`).
 - **No account IDs or ARNs** in the reports.
@@ -204,7 +206,7 @@ Project layout: `src/cost_waste_finder/` (code, one file per check in `checks/`)
 
 ---
 
-Built by **Md Sajedul Islam**, DevOps Engineer ·
+Built by **Md Sajedul Islam**, Senior DevOps Engineer ·
 [LinkedIn](https://www.linkedin.com/in/sajedul-islam-devops/)
 
 *This is an independent open-source project, not an official AWS product.*
