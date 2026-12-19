@@ -208,3 +208,7 @@ Built by **Md Sajedul Islam**, DevOps Engineer ·
 [LinkedIn](https://www.linkedin.com/in/sajedul-islam-devops/)
 
 *This is an independent open-source project, not an official AWS product.*
+
+## License
+
+[MIT](LICENSE)
