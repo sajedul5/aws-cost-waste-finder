@@ -15,7 +15,7 @@ Details: @docs/architecture.md @docs/checks.md @docs/decisions.md
 - Never hard-code a region: `--region`, else the AWS config default. (Owner's account: ap-southeast-1.)
 - Never commit account IDs, ARNs, real reports or client data. Use fake IDs in examples.
 - Every check gets a moto unit test. Every AWS call must be in `iam/read-only-policy.json` (enforced by `tests/test_iam_policy.py`). CI never calls real AWS.
-- No LICENSE file.
+- Licence: MIT (`LICENSE`).
 - Simple, readable code. Python 3.11+, type hints, ruff (lint + format), pytest, local `.venv`.
 
 ## Git rules
