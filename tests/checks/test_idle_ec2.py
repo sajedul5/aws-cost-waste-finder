@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import boto3
 import pytest
 from helpers import MB, REGION, days_later, put_daily
@@ -37,7 +39,7 @@ def test_finds_idle_instance() -> None:
     assert [f.resource_id for f in findings] == [instance_id]
     finding = findings[0]
     assert finding.check == "idle-ec2"
-    assert "t3.micro running, avg CPU 1.0%" in finding.reason
+    assert "t3.micro running, avg CPU 1.0%, busiest day 1.0%" in finding.reason
     assert "(14 days)" in finding.reason
     assert finding.details == {
         "instance_type": "t3.micro",
@@ -62,6 +64,24 @@ def test_busy_cpu_is_not_idle() -> None:
     put_usage(session, launch(session), cpu=50.0, mb_per_day=2.0)
 
     assert idle_ec2.check(session, REGION, Thresholds(), now=LATER) == []
+
+
+@mock_aws
+@pytest.mark.parametrize(("busy_day_cpu", "idle"), [(90.0, False), (3.0, True)])
+def test_busiest_day_decides(busy_day_cpu: float, idle: bool) -> None:
+    """One busy day in 100 (a quarterly job) is in use, even if the period average is low."""
+    session = boto3.Session(region_name=REGION)
+    instance_id = launch(session)
+    now = days_later(101)
+    dims = {"InstanceId": instance_id}
+    cloudwatch = session.client("cloudwatch")
+    put_daily(cloudwatch, "AWS/EC2", "CPUUtilization", dims, 1.0, now, days=100)
+    busy_day = now - timedelta(days=50)
+    put_daily(cloudwatch, "AWS/EC2", "CPUUtilization", dims, busy_day_cpu, busy_day, days=1)
+
+    findings = idle_ec2.check(session, REGION, Thresholds(lookback_days=100), now=now)
+
+    assert [f.resource_id for f in findings] == ([instance_id] if idle else [])
 
 
 @mock_aws

@@ -1,4 +1,4 @@
-"""Check: running EC2 instances with very low CPU and network over the lookback period."""
+"""Check: running EC2 instances with low CPU every day and low network over the lookback."""
 
 from datetime import UTC, datetime
 
@@ -61,8 +61,10 @@ def _idle_finding(
     cpu_days = daily_values(cloudwatch, "AWS/EC2", "CPUUtilization", dims, "Average", days, now)
     if not cpu_days or len(cpu_days) < days - MISSING_DAYS_ALLOWED:
         return None  # no data, or not enough history yet
-    cpu = average(cpu_days)
-    if cpu >= thresholds.cpu_percent:
+    # Judge the busiest day, not the period average: one busy day in 100 (e.g. a quarterly job)
+    # disappears in the average, but that instance is in use.
+    busiest_day = max(cpu_days)
+    if busiest_day >= thresholds.cpu_percent:
         return None
 
     network_bytes = sum(
@@ -80,7 +82,8 @@ def _idle_finding(
         resource_id=instance["InstanceId"],
         region=region,
         reason=(
-            f"{instance_type} running, avg CPU {cpu:.1f}%, "
+            f"{instance_type} running, avg CPU {average(cpu_days):.1f}%, "
+            f"busiest day {busiest_day:.1f}%, "
             f"network {mb_per_day:.1f} MB/day ({days} days)"
         ),
         details={

@@ -38,6 +38,7 @@ Details: @docs/architecture.md @docs/checks.md @docs/decisions.md
 - [x] 12. `cwf web`: local page (organization name + Scan), waste report, Download PDF; Docker
 - [x] 13. README polish, examples/sample-report.md (fake IDs), architecture diagram
 - [x] 14. Accuracy fixes from review: no double count, LB traffic, backup snapshots, retries, verify notes, lockfile
+- [x] 15. Idle EC2: judge CPU by the busiest day, not the period average
 
 ## Commands
 ```sh

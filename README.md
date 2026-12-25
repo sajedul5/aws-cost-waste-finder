@@ -137,7 +137,7 @@ cwf web                                 # web page on http://localhost:8080
 | `--format` | `markdown` | `markdown`, `csv`, `json` or `html` |
 | `--output FILE` | screen | Write the report to a file |
 | `--lookback-days` | 14 | Days of CloudWatch history for the idle checks |
-| `--cpu-threshold` | 5 | Idle server: average CPU % below this |
+| `--cpu-threshold` | 5 | Idle server: average CPU % below this on every day |
 | `--network-threshold-mb` | 5 | Idle server: network MB per day below this |
 | `--nat-threshold-gb` | 1 | Idle NAT Gateway: GB sent in the lookback below this |
 | `--lb-requests-threshold` | 100 | Idle load balancer: requests in the lookback below this |
