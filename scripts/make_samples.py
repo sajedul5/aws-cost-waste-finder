@@ -29,7 +29,7 @@ FINDINGS = [
         "idle-ec2",
         "i-0aaa1111bbbb2222c",
         "ap-southeast-2",
-        "m5.xlarge running, avg CPU 1.2%, network 0.3 MB/day (14 days)",
+        "m5.xlarge running, avg CPU 1.2%, busiest day 2.1%, network 0.3 MB/day (14 days)",
         {},
         175.20,
     ),

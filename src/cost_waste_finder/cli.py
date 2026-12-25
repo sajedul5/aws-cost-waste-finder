@@ -50,7 +50,7 @@ THRESHOLD_OPTIONS = [
         type=float,
         default=DEFAULTS.cpu_percent,
         show_default=True,
-        help="Idle EC2: average CPU % below this.",
+        help="Idle EC2: average CPU % below this on every day.",
     ),
     click.option(
         "--network-threshold-mb",

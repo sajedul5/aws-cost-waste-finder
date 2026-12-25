@@ -6,7 +6,7 @@ Regions (4): ap-south-1, ap-southeast-1, ap-southeast-2, us-east-1 · Scanned: 2
 
 | Check | Resource ID | Region | Reason | Monthly cost |
 |---|---|---|---|---:|
-| idle-ec2 | i-0aaa1111bbbb2222c | ap-southeast-2 | m5.xlarge running, avg CPU 1.2%, network 0.3 MB/day (14 days) | $175.20 |
+| idle-ec2 | i-0aaa1111bbbb2222c | ap-southeast-2 | m5.xlarge running, avg CPU 1.2%, busiest day 2.1%, network 0.3 MB/day (14 days) | $175.20 |
 | unattached-ebs | vol-0eee5555ffff6666a | ap-south-1 | Unattached volume (status available), 500 GiB gp2 | $57.00 |
 | idle-nat-gateway | nat-0ccc3333dddd4444e | ap-southeast-1 | NAT Gateway sent 0.02 GB in 14 days | $43.07 |
 | stopped-ec2 | i-0bbb7777cccc8888d | ap-southeast-1 | t3.xlarge stopped 74 days, still paying for 2 volumes (300 GiB) | $28.80 |
