@@ -98,7 +98,7 @@ Keep this file private. It stays on your computer; it is never put inside the Do
 ### 4. Pull and run
 
 ```sh
-docker pull sajedul5/aws-cost-waste-finder:latest   # or a fixed version, e.g. :0.2.0
+docker pull sajedul5/aws-cost-waste-finder:latest   # or a fixed version, e.g. :0.2.1
 docker run --rm --env-file .env -p 127.0.0.1:8080:8080 sajedul5/aws-cost-waste-finder web --host 0.0.0.0
 ```
 
