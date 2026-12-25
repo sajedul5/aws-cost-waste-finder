@@ -39,6 +39,7 @@ Details: @docs/architecture.md @docs/checks.md @docs/decisions.md
 - [x] 13. README polish, examples/sample-report.md (fake IDs), architecture diagram
 - [x] 14. Accuracy fixes from review: no double count, LB traffic, backup snapshots, retries, verify notes, lockfile
 - [x] 15. Idle EC2: judge CPU by the busiest day, not the period average
+- [x] 16. Idle EC2: warn about servers skipped for too little CloudWatch history
 
 ## Commands
 ```sh

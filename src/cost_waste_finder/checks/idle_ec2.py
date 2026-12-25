@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import boto3
 
 from cost_waste_finder.config import Thresholds
+from cost_waste_finder.log import warn
 from cost_waste_finder.metrics import average, daily_values
 from cost_waste_finder.models import Finding
 
@@ -39,20 +40,31 @@ def check(
     now = now or datetime.now(UTC)
 
     findings = []
+    skipped: list[str] = []  # instance IDs without enough CloudWatch history
     pages = ec2.get_paginator("describe_instances").paginate(
         Filters=[{"Name": "instance-state-name", "Values": ["running"]}]
     )
     for page in pages:
         for reservation in page["Reservations"]:
             for instance in reservation["Instances"]:
-                finding = _idle_finding(cloudwatch, instance, region, thresholds, now)
+                finding = _idle_finding(cloudwatch, instance, region, thresholds, now, skipped)
                 if finding:
                     findings.append(finding)
+    if skipped:
+        warn(
+            f"idle-ec2: {len(skipped)} running server(s) not checked in {region}, not enough "
+            f"CloudWatch history for {thresholds.lookback_days} days: {', '.join(skipped)}"
+        )
     return findings
 
 
 def _idle_finding(
-    cloudwatch, instance: dict, region: str, thresholds: Thresholds, now: datetime
+    cloudwatch,
+    instance: dict,
+    region: str,
+    thresholds: Thresholds,
+    now: datetime,
+    skipped: list[str],
 ) -> Finding | None:
     days = thresholds.lookback_days
     dims = {"InstanceId": instance["InstanceId"]}
@@ -60,7 +72,8 @@ def _idle_finding(
     # History comes from CloudWatch, not LaunchTime: LaunchTime resets on every stop/start.
     cpu_days = daily_values(cloudwatch, "AWS/EC2", "CPUUtilization", dims, "Average", days, now)
     if not cpu_days or len(cpu_days) < days - MISSING_DAYS_ALLOWED:
-        return None  # no data, or not enough history yet
+        skipped.append(instance["InstanceId"])  # no data, or not enough history yet
+        return None
     # Judge the busiest day, not the period average: one busy day in 100 (e.g. a quarterly job)
     # disappears in the average, but that instance is in use.
     busiest_day = max(cpu_days)
