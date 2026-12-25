@@ -10,6 +10,7 @@ from botocore.exceptions import ConnectionError as AwsConnectionError
 
 from cost_waste_finder.checks import CHECKS
 from cost_waste_finder.config import Thresholds
+from cost_waste_finder.log import warn
 from cost_waste_finder.models import Finding
 from cost_waste_finder.pricing import PricingClient, apply_costs
 
@@ -115,7 +116,3 @@ def error_code(error: Exception) -> str:
     if isinstance(error, ClientError):
         return error.response["Error"]["Code"]
     return type(error).__name__  # e.g. EndpointConnectionError, ReadTimeoutError
-
-
-def warn(message: str) -> None:
-    print(f"warning: {message}", file=sys.stderr)

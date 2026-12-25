@@ -102,13 +102,17 @@ def test_thresholds_are_configurable() -> None:
 
 
 @mock_aws
-def test_skips_instance_with_short_history() -> None:
+def test_skips_instance_with_short_history(capsys: pytest.CaptureFixture[str]) -> None:
     session = boto3.Session(region_name=REGION)
     instance_id = launch(session)
     cloudwatch = session.client("cloudwatch")
     put_daily(cloudwatch, "AWS/EC2", "CPUUtilization", {"InstanceId": instance_id}, 1.0, LATER, 5)
 
     assert idle_ec2.check(session, REGION, Thresholds(), now=LATER) == []
+    warning = capsys.readouterr().err
+    assert f"1 running server(s) not checked in {REGION}" in warning
+    assert "14 days" in warning
+    assert instance_id in warning
 
 
 @mock_aws
@@ -128,11 +132,22 @@ def test_recently_restarted_but_idle_is_reported() -> None:
 
 
 @mock_aws
-def test_skips_instance_without_metrics() -> None:
+def test_skips_instance_without_metrics(capsys: pytest.CaptureFixture[str]) -> None:
     session = boto3.Session(region_name=REGION)
-    launch(session)
+    instance_id = launch(session)
 
     assert idle_ec2.check(session, REGION, Thresholds(), now=LATER) == []
+    assert instance_id in capsys.readouterr().err
+
+
+@mock_aws
+def test_no_warning_when_every_instance_is_checked(capsys: pytest.CaptureFixture[str]) -> None:
+    session = boto3.Session(region_name=REGION)
+    put_usage(session, launch(session), cpu=50.0, mb_per_day=2.0)
+
+    idle_ec2.check(session, REGION, Thresholds(), now=LATER)
+
+    assert capsys.readouterr().err == ""
 
 
 @pytest.mark.parametrize(
